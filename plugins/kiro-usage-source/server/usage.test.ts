@@ -78,11 +78,12 @@ describe("kiro usage source", () => {
   afterEach(() => rmSync(home, { recursive: true, force: true }));
 
   it("resolves the store under each platform's local data directory", () => {
+    // Paths use the separator of the OS running the daemon, so build expectations with join().
     expect(kiroDatabasePath({ home: "/h", platform: "darwin", env: {} })).toBe(
-      "/h/Library/Application Support/kiro-cli/data.sqlite3",
+      join("/h", "Library", "Application Support", "kiro-cli", "data.sqlite3"),
     );
     expect(kiroDatabasePath({ home: "/h", platform: "linux", env: {} })).toBe(
-      "/h/.local/share/kiro-cli/data.sqlite3",
+      join("/h", ".local", "share", "kiro-cli", "data.sqlite3"),
     );
     expect(kiroDatabasePath({ home: "/h", platform: "linux", env: { XDG_DATA_HOME: "/x" } })).toBe(
       "/x/kiro-cli/data.sqlite3",
