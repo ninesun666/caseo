@@ -86,7 +86,7 @@ describe("kiro usage source", () => {
       join("/h", ".local", "share", "kiro-cli", "data.sqlite3"),
     );
     expect(kiroDatabasePath({ home: "/h", platform: "linux", env: { XDG_DATA_HOME: "/x" } })).toBe(
-      "/x/kiro-cli/data.sqlite3",
+      join("/x", "kiro-cli", "data.sqlite3"),
     );
     expect(kiroDatabasePath({ home: "/h", platform: "win32", env: { LOCALAPPDATA: "/l" } })).toBe(
       join("/l", "kiro-cli", "data.sqlite3"),
