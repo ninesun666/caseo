@@ -146,6 +146,7 @@ export const ru: TranslationResources = {
       mobile: "Сообщение,@files,/commands",
       fallback: "Сообщение...",
       terminal: "Prompt",
+      holdToTranscribe: "Удерживайте для диктовки",
     },
     input: {
       accessibilityLabel: "Написать агенту...",
@@ -437,6 +438,14 @@ export const ru: TranslationResources = {
       insertAndSend: "Вставить транскрипцию и отправить",
       failed: "Диктовка не удалась: {{error}}",
       failedRetry: "Диктовка не удалась. Нажмите «Повторить».",
+      holdToTranscribe: {
+        releaseToSend: "Отпустите для отправки",
+        releaseToCancel: "Отпустите для отмены",
+        releaseToEdit: "Отпустите для правки",
+        transcribing: "Расшифровка…",
+        cancel: "Отмена",
+        edit: "Изменить",
+      },
     },
     question: {
       responseFailed: "Не удалось отправить ответ. Попробуйте ещё раз.",

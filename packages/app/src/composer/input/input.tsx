@@ -57,9 +57,11 @@ import CornerDownLeft from "lucide-react-native/icons/corner-down-left";
 import Plus from "lucide-react-native/icons/plus";
 import Square from "lucide-react-native/icons/square";
 import * as Haptics from "expo-haptics";
+import { GestureDetector, type GestureType } from "react-native-gesture-handler";
 import { useDictation } from "@/hooks/use-dictation";
 import { hasFinePointer } from "@/hooks/pointer-capabilities";
 import { DictationOverlay } from "@/components/dictation-controls";
+import { HoldToTranscribeOverlay, useHoldToTranscribe } from "@/components/hold-to-transcribe";
 import { RealtimeVoiceOverlay } from "@/components/realtime-voice-overlay";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { useSessionStore } from "@/stores/session-store";
@@ -846,6 +848,7 @@ function VoiceButtonTooltip({
   isRealtimeVoiceForCurrentAgent,
   voiceMuteToggleKeys,
   dictationToggleKeys,
+  holdGesture,
 }: {
   visible: boolean;
   onVoicePress: () => void;
@@ -857,10 +860,11 @@ function VoiceButtonTooltip({
   isRealtimeVoiceForCurrentAgent: boolean;
   voiceMuteToggleKeys: ShortcutChord | null | undefined;
   dictationToggleKeys: ShortcutChord | null | undefined;
+  holdGesture?: GestureType;
 }) {
   const shortcut = isRealtimeVoiceForCurrentAgent ? voiceMuteToggleKeys : dictationToggleKeys;
   if (!visible) return null;
-  return (
+  const content = (
     <Tooltip delayDuration={0} enabledOnDesktop enabledOnMobile={false}>
       <TooltipTrigger
         onPress={onVoicePress}
@@ -875,6 +879,12 @@ function VoiceButtonTooltip({
         <VoiceTooltipBody voiceTooltipText={voiceTooltipText} shortcut={shortcut} />
       </TooltipContent>
     </Tooltip>
+  );
+  if (!holdGesture) return content;
+  return (
+    <GestureDetector gesture={holdGesture}>
+      <View collapsable={false}>{content}</View>
+    </GestureDetector>
   );
 }
 
@@ -1664,7 +1674,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       isRecording: isDictating,
       isRecordingActive: isDictationActive,
       isProcessing: isDictationProcessing,
-      partialTranscript: _dictationPartialTranscript,
+      partialTranscript: dictationPartialTranscript,
       volume: dictationVolume,
       duration: dictationDuration,
       error: dictationError,
@@ -1690,14 +1700,12 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       voiceServerId,
       voiceAgentId,
     );
-    const showDictationOverlay = computeShouldShowDictationOverlay(
+    const hasDictationOverlayState = computeShouldShowDictationOverlay(
       isDictating,
       isDictationProcessing,
       dictationStatus,
     );
     const showRealtimeOverlay = isRealtimeVoiceForCurrentAgent;
-    const showOverlay = showDictationOverlay || showRealtimeOverlay;
-    const surfacePresentation = resolveComposerSurfacePresentation(showOverlay);
 
     useEffect(() => {
       if (isDictating || isDictationProcessing) {
@@ -1761,6 +1769,49 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       sendAfterTranscriptRef.current = true;
       await confirmDictation();
     }, [confirmDictation]);
+
+    const blurInputForHold = useCallback(() => {
+      textInputRef.current?.blur();
+    }, []);
+    const focusInputAfterHoldEdit = useCallback(() => {
+      textInputRef.current?.focus();
+    }, []);
+
+    const {
+      isHoldActive,
+      holdZone,
+      inputHoldGesture,
+      micHoldGesture,
+      showDictationOverlay,
+      resolvedPlaceholder,
+    } = useHoldToTranscribe({
+      showVoice: mode.showVoice,
+      isDictationStartEnabled,
+      isRealtimeVoiceForCurrentAgent,
+      hasDictationOverlayState,
+      showRealtimeOverlay,
+      isFullscreen,
+      isCompact,
+      readOnly,
+      disabled,
+      hasLiveText,
+      isInputFocused,
+      isDictating,
+      isDictationActive,
+      isDictationProcessing,
+      dictationStatus,
+      startDictation: startDictationIfAvailable,
+      cancelDictation: handleCancelRecording,
+      acceptDictation: handleAcceptRecording,
+      acceptAndSendDictation: handleAcceptAndSendRecording,
+      blurInput: blurInputForHold,
+      focusInput: focusInputAfterHoldEdit,
+      placeholder,
+      fallbackPlaceholder: t("composer.placeholders.fallback"),
+      holdPlaceholder: t("composer.placeholders.holdToTranscribe"),
+    });
+    const showOverlay = showDictationOverlay || showRealtimeOverlay;
+    const surfacePresentation = resolveComposerSurfacePresentation(showOverlay);
 
     const handleRetryFailedRecording = useCallback(() => {
       void retryFailedDictation();
@@ -2213,57 +2264,67 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
     const textSurface = useMemo(
       () => (
         <RenderProfile id="ComposerTextSurface">
-          <ComposerTextSurface
-            readOnly={readOnly}
-            value={
-              readOnly
-                ? value
-                : resolveComposerSurfaceText(
-                    valueRef.current,
-                    textReplacement,
-                    appliedTextReplacementKeyRef.current,
-                  )
-            }
-            textReplacementKey={textReplacement.key}
-            textInputRef={assignTextInput}
-            textInputStyle={textInputStyle}
-            readOnlyTextStyle={readOnlyTextStyle}
-            placeholder={placeholder ?? t("composer.placeholders.fallback")}
-            accessibilityLabel={t(mode.accessibilityLabelKey)}
-            onChangeText={handleInputChange}
-            onFocus={handleInputFocus}
-            onBlur={handleInputBlur}
-            editable={!isDictating && !isRealtimeVoiceForCurrentAgent && !disabled}
-            scrollEnabled={isComposerScrollEnabled}
-            autoFocus={false}
-            submitBehavior={composerSubmitBehavior}
-            onKeyPress={shouldHandleKeyPress ? handleDesktopKeyPress : undefined}
-            onSelectionChange={handleSelectionChange}
-            onPasteImages={onPasteImages}
-            onPasteError={handlePasteError}
-            fullscreen={isFullscreen}
-            compact={isCompact}
-            onRenderedLinesChange={setRenderedLines}
-            focusHintVisible={
-              !isFullscreen &&
-              supportsConfigurableComposerSendKeys &&
-              !isInputFocused &&
-              !hasLiveText
-            }
-            focusInputKeys={focusInputKeys}
-            focusHintLabel={t("composer.input.focusHint", {
-              shortcut: focusInputKeys ? formatShortcut(focusInputKeys[0], getShortcutOs()) : "",
-            })}
-          />
+          <GestureDetector gesture={inputHoldGesture}>
+            <View
+              collapsable={false}
+              style={isFullscreen ? styles.fullscreenTextSurface : undefined}
+            >
+              <ComposerTextSurface
+                readOnly={readOnly}
+                value={
+                  readOnly
+                    ? value
+                    : resolveComposerSurfaceText(
+                        valueRef.current,
+                        textReplacement,
+                        appliedTextReplacementKeyRef.current,
+                      )
+                }
+                textReplacementKey={textReplacement.key}
+                textInputRef={assignTextInput}
+                textInputStyle={textInputStyle}
+                readOnlyTextStyle={readOnlyTextStyle}
+                placeholder={resolvedPlaceholder}
+                accessibilityLabel={t(mode.accessibilityLabelKey)}
+                onChangeText={handleInputChange}
+                onFocus={handleInputFocus}
+                onBlur={handleInputBlur}
+                editable={!isDictating && !isRealtimeVoiceForCurrentAgent && !disabled}
+                scrollEnabled={isComposerScrollEnabled}
+                autoFocus={false}
+                submitBehavior={composerSubmitBehavior}
+                onKeyPress={shouldHandleKeyPress ? handleDesktopKeyPress : undefined}
+                onSelectionChange={handleSelectionChange}
+                onPasteImages={onPasteImages}
+                onPasteError={handlePasteError}
+                fullscreen={isFullscreen}
+                compact={isCompact}
+                onRenderedLinesChange={setRenderedLines}
+                focusHintVisible={
+                  !isFullscreen &&
+                  supportsConfigurableComposerSendKeys &&
+                  !isInputFocused &&
+                  !hasLiveText
+                }
+                focusInputKeys={focusInputKeys}
+                focusHintLabel={t("composer.input.focusHint", {
+                  shortcut: focusInputKeys
+                    ? formatShortcut(focusInputKeys[0], getShortcutOs())
+                    : "",
+                })}
+              />
+            </View>
+          </GestureDetector>
         </RenderProfile>
       ),
       [
+        inputHoldGesture,
         readOnly,
         textReplacement,
         assignTextInput,
         textInputStyle,
         readOnlyTextStyle,
-        placeholder,
+        resolvedPlaceholder,
         t,
         mode.accessibilityLabelKey,
         handleInputChange,
@@ -2343,6 +2404,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
                   isRealtimeVoiceForCurrentAgent={isRealtimeVoiceForCurrentAgent}
                   voiceMuteToggleKeys={voiceMuteToggleKeys}
                   dictationToggleKeys={dictationToggleKeys}
+                  holdGesture={micHoldGesture}
                 />
                 <View style={styles.trailingDisc}>{sendButton}</View>
               </View>
@@ -2374,6 +2436,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
         isRealtimeVoiceForCurrentAgent,
         voiceMuteToggleKeys,
         dictationToggleKeys,
+        micHoldGesture,
         sendButton,
       ],
     );
@@ -2463,6 +2526,13 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
           )}
           onEnter={enterFullscreen}
           overlay={voiceOverlay}
+        />
+        <HoldToTranscribeOverlay
+          visible={isHoldActive}
+          zone={holdZone}
+          transcript={dictationPartialTranscript}
+          volume={dictationVolume}
+          isProcessing={isDictationProcessing}
         />
       </View>
     );

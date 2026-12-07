@@ -146,6 +146,7 @@ export const ja: TranslationResources = {
       mobile: "メッセージ、@ファイル、/コマンド",
       fallback: "メッセージ...",
       terminal: "Prompt",
+      holdToTranscribe: "長押しで音声を文字起こし",
     },
     input: {
       accessibilityLabel: "エージェントにメッセージ...",
@@ -438,6 +439,14 @@ export const ja: TranslationResources = {
       insertAndSend: "文字起こしを挿入して送信",
       failed: "音声入力に失敗しました: {{error}}",
       failedRetry: "音声入力に失敗しました。再試行をタップしてください。",
+      holdToTranscribe: {
+        releaseToSend: "離して送信",
+        releaseToCancel: "離してキャンセル",
+        releaseToEdit: "離して編集",
+        transcribing: "文字起こし中…",
+        cancel: "キャンセル",
+        edit: "編集",
+      },
     },
     question: {
       responseFailed: "回答を送信できませんでした。もう一度お試しください。",

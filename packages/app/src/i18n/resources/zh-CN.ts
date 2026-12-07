@@ -145,6 +145,7 @@ export const zhCN: TranslationResources = {
       mobile: "发消息，@files，/commands",
       fallback: "输入消息...",
       terminal: "Prompt",
+      holdToTranscribe: "可按住 转文字",
     },
     input: {
       accessibilityLabel: "给 Agent 发消息...",
@@ -433,6 +434,14 @@ export const zhCN: TranslationResources = {
       insertAndSend: "插入转写并发送",
       failed: "听写失败：{{error}}",
       failedRetry: "听写失败。点按重试。",
+      holdToTranscribe: {
+        releaseToSend: "松手 发送",
+        releaseToCancel: "松手 取消",
+        releaseToEdit: "松手 编辑",
+        transcribing: "正在转写…",
+        cancel: "取消",
+        edit: "编辑",
+      },
     },
     question: {
       responseFailed: "未能发送你的回复，请重试。",

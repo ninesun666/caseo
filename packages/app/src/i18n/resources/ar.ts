@@ -145,6 +145,7 @@ export const ar: TranslationResources = {
       mobile: "الرسالة، @files ، /commands",
       fallback: "رسالة...",
       terminal: "Prompt",
+      holdToTranscribe: "اضغط مطولاً للتحويل إلى نص",
     },
     input: {
       accessibilityLabel: "وكيل الرسائل...",
@@ -433,6 +434,14 @@ export const ar: TranslationResources = {
       insertAndSend: "أدخل النسخ وأرسل",
       failed: "فشل الإملاء:{{error}}",
       failedRetry: "فشل الإملاء. اضغط على إعادة المحاولة.",
+      holdToTranscribe: {
+        releaseToSend: "ارفع إصبعك للإرسال",
+        releaseToCancel: "ارفع إصبعك للإلغاء",
+        releaseToEdit: "ارفع إصبعك للتعديل",
+        transcribing: "جارٍ التحويل إلى نص…",
+        cancel: "إلغاء",
+        edit: "تعديل",
+      },
     },
     question: {
       responseFailed: "تعذر إرسال ردك. حاول مرة أخرى.",

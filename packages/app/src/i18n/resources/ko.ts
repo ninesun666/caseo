@@ -145,6 +145,7 @@ export const ko: TranslationResources = {
       mobile: "메시지, @files, /commands",
       fallback: "메시지...",
       terminal: "프롬프트 입력",
+      holdToTranscribe: "길게 눌러 음성 변환",
     },
     input: {
       accessibilityLabel: "에이전트에게 메시지...",
@@ -434,6 +435,14 @@ export const ko: TranslationResources = {
       insertAndSend: "전사 삽입 후 보내기",
       failed: "받아쓰기 실패: {{error}}",
       failedRetry: "받아쓰기에 실패했습니다. 다시 시도하려면 누르세요.",
+      holdToTranscribe: {
+        releaseToSend: "놓으면 전송",
+        releaseToCancel: "놓으면 취소",
+        releaseToEdit: "놓으면 편집",
+        transcribing: "변환 중…",
+        cancel: "취소",
+        edit: "편집",
+      },
     },
     question: {
       responseFailed: "응답을 보내지 못했습니다. 다시 시도해 주세요.",

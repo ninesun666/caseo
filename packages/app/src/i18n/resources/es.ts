@@ -146,6 +146,7 @@ export const es: TranslationResources = {
       mobile: "Mensaje,@files,/commands",
       fallback: "Mensaje...",
       terminal: "Prompt",
+      holdToTranscribe: "Mantén pulsado para transcribir",
     },
     input: {
       accessibilityLabel: "Agente de mensajes...",
@@ -438,6 +439,14 @@ export const es: TranslationResources = {
       insertAndSend: "Insertar transcripción y enviar",
       failed: "Fallo en el dictado:{{error}}",
       failedRetry: "El dictado falló. Toca reintentar.",
+      holdToTranscribe: {
+        releaseToSend: "Suelta para enviar",
+        releaseToCancel: "Suelta para cancelar",
+        releaseToEdit: "Suelta para editar",
+        transcribing: "Transcribiendo…",
+        cancel: "Cancelar",
+        edit: "Editar",
+      },
     },
     question: {
       responseFailed: "No se pudo enviar tu respuesta. Inténtalo de nuevo.",

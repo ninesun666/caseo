@@ -146,6 +146,7 @@ export const ptBR: TranslationResources = {
       mobile: "Mensagem, @files, /commands",
       fallback: "Mensagem...",
       terminal: "Prompt",
+      holdToTranscribe: "Segure para transcrever",
     },
     input: {
       accessibilityLabel: "Enviar mensagem ao agente...",
@@ -437,6 +438,14 @@ export const ptBR: TranslationResources = {
       insertAndSend: "Inserir transcrição e enviar",
       failed: "Falha no ditado: {{error}}",
       failedRetry: "Falha no ditado. Toque para tentar novamente.",
+      holdToTranscribe: {
+        releaseToSend: "Solte para enviar",
+        releaseToCancel: "Solte para cancelar",
+        releaseToEdit: "Solte para editar",
+        transcribing: "Transcrevendo…",
+        cancel: "Cancelar",
+        edit: "Editar",
+      },
     },
     question: {
       responseFailed: "Não foi possível enviar sua resposta. Tente novamente.",

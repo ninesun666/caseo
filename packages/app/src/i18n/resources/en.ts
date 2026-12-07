@@ -143,6 +143,7 @@ export const en = {
       mobile: "Message, @files, /commands",
       fallback: "Message...",
       terminal: "Prompt",
+      holdToTranscribe: "Hold to transcribe",
     },
     input: {
       accessibilityLabel: "Message agent...",
@@ -432,6 +433,14 @@ export const en = {
       insertAndSend: "Insert transcription and send",
       failed: "Dictation failed: {{error}}",
       failedRetry: "Dictation failed. Tap retry.",
+      holdToTranscribe: {
+        releaseToSend: "Release to send",
+        releaseToCancel: "Release to cancel",
+        releaseToEdit: "Release to edit",
+        transcribing: "Transcribing…",
+        cancel: "Cancel",
+        edit: "Edit",
+      },
     },
     question: {
       responseFailed: "Could not send your response. Try again.",
