@@ -3,12 +3,12 @@
 # the fork does not have.
 name: Fork Desktop Release
 
-# Push a `kiro-v*` tag to run. Upstream's `v*` tags would also start its Docker,
+# Push a `caseo-v*` tag to run. Upstream's `v*` tags would also start its Docker,
 # npm and Android release workflows.
 on:
   push:
     tags:
-      - "kiro-v*"
+      - "caseo-v*"
 
 concurrency:
   group: fork-desktop-release-${{ github.ref_name }}
@@ -34,7 +34,7 @@ jobs:
             echo "Release $TAG already exists"
           else
             gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-              --title "Paseo $TAG (unsigned fork build)" --notes "Unsigned fork build of \`$GITHUB_SHA\`." --draft
+              --title "Caseo ${TAG#caseo-} (unsigned)" --notes "Unsigned Caseo build of \`$GITHUB_SHA\`." --draft
           fi
 
   build:
