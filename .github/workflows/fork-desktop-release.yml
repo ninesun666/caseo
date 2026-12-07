@@ -44,7 +44,7 @@ jobs:
       matrix:
         include:
           - name: macos-arm64
-            runner: macos-latest
+            runner: macos-15
             args: --mac --arm64
           - name: windows-x64
             runner: windows-latest
