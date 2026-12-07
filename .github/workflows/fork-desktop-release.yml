@@ -75,7 +75,8 @@ jobs:
           const fs = require("node:fs");
           const file = "packages/desktop/electron-builder.yml";
           const text = fs.readFileSync(file, "utf8");
-          const next = text.replace(/(\n      arch:\n        - x64\n)        - arm64\n/g, "$1");
+          // Windows checkouts use CRLF line endings.
+          const next = text.replace(/(\r?\n      arch:\r?\n        - x64\r?\n)        - arm64\r?\n/g, "$1");
           if (next === text) throw new Error("Windows arch list not found in electron-builder.yml");
           fs.writeFileSync(file, next);
           NODE
