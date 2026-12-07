@@ -1,0 +1,133 @@
+# Fork-only: unsigned desktop builds for macOS arm64 and Windows x64, published
+# to this fork's Releases. Upstream's desktop-release.yml needs signing secrets
+# the fork does not have.
+name: Fork Desktop Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to create (avoid v*, which triggers upstream release workflows)"
+        required: true
+        type: string
+      title:
+        description: "Release title"
+        required: true
+        type: string
+
+concurrency:
+  group: fork-desktop-release-${{ github.event.inputs.tag }}
+  cancel-in-progress: false
+
+env:
+  DESKTOP_PACKAGE_PATH: packages/desktop
+  ONNXRUNTIME_NODE_INSTALL: skip
+
+jobs:
+  create-release:
+    if: github.repository != 'getpaseo/paseo'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.inputs.tag }}
+          TITLE: ${{ github.event.inputs.title }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists"
+          else
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "$TITLE" --notes "Unsigned fork build of \`$GITHUB_SHA\`." --draft
+          fi
+
+  build:
+    needs: create-release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macos-arm64
+            runner: macos-latest
+            args: --mac --arm64
+          - name: windows-x64
+            runner: windows-latest
+            args: --win --x64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install JS dependencies
+        run: node scripts/npm-retry.mjs ci
+
+      - name: Limit Windows targets to x64
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const file = "packages/desktop/electron-builder.yml";
+          const text = fs.readFileSync(file, "utf8");
+          const next = text.replace(/(\n      arch:\n        - x64\n)        - arm64\n/g, "$1");
+          if (next === text) throw new Error("Windows arch list not found in electron-builder.yml");
+          fs.writeFileSync(file, next);
+          NODE
+
+      - name: Build desktop package
+        shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+          EP_GH_IGNORE_TIME: true
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            export PASEO_REAL_XCRUN="$(command -v xcrun)"
+            xcrun_bin="$(mktemp -d)"
+            cp scripts/macos-xcrun-retry.sh "$xcrun_bin/xcrun"
+            chmod +x "$xcrun_bin/xcrun"
+            export PATH="$xcrun_bin:$PATH"
+          fi
+          owner="${GITHUB_REPOSITORY%/*}"
+          repo="${GITHUB_REPOSITORY#*/}"
+          npm run build:desktop -- --publish never ${{ matrix.args }} \
+            -c.mac.identity=null -c.mac.notarize=false \
+            -c.publish.owner="$owner" -c.publish.repo="$repo"
+
+      - name: Upload to release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.inputs.tag }}
+        run: |
+          set -euo pipefail
+          cd "$DESKTOP_PACKAGE_PATH/release"
+          shopt -s nullglob
+          files=(*.dmg *.zip *.exe *.blockmap latest*.yml)
+          ls -la "${files[@]}"
+          gh release upload "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.inputs.tag }}
+        run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
